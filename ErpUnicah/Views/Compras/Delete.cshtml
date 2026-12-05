@@ -1,0 +1,27 @@
+@model ErpUnicah.Models.Compra
+
+@{
+    ViewData["Title"] = "Eliminar compra";
+}
+
+<h1 class="h2">Eliminar compra</h1>
+<div class="alert alert-warning">
+    Esta compra está en borrador. ¿Desea eliminarla permanentemente?
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Número de compra</dt>
+    <dd class="col-sm-9">@Model.NumeroCompra</dd>
+    <dt class="col-sm-3">Proveedor</dt>
+    <dd class="col-sm-9">@Model.Proveedor.Nombre</dd>
+    <dt class="col-sm-3">Factura del proveedor</dt>
+    <dd class="col-sm-9">@Model.NumeroFacturaProveedor</dd>
+    <dt class="col-sm-3">Total</dt>
+    <dd class="col-sm-9">@Model.Moneda.Simbolo @Model.Total.ToString("N2") @Model.Moneda.Codigo</dd>
+</dl>
+
+<form asp-action="Delete">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Eliminar borrador</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Cancelar</a>
+</form>

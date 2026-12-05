@@ -1,0 +1,623 @@
+@using System.Globalization
+@model ErpUnicah.Models.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Panel principal";
+    var cultura = CultureInfo.GetCultureInfo("es-HN");
+    var nombreUsuario = User.Identity?.Name;
+    var balancePositivo = Model.BalanceNetoMesHnl >= 0;
+}
+
+<div class="dashboard-page">
+    @if (TempData["Mensaje"] is string mensaje)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-0" role="alert">
+            @mensaje
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+    }
+
+    @if (Model.ProductosAgotados > 0 || Model.ProductosBajoStock > 0 || Model.ComprasPendientesCantidad > 0)
+    {
+        <section class="dashboard-alerts" aria-label="Alertas operativas">
+            @if (Model.ProductosAgotados > 0)
+            {
+                <a asp-controller="Productos" asp-action="Index" asp-route-estado="agotado" class="dashboard-alert-pill alert-pill-danger">
+                    <span class="alert-pill-dot"></span>
+                    <span><strong>@Model.ProductosAgotados</strong> producto@(Model.ProductosAgotados == 1 ? "" : "s") agotado@(Model.ProductosAgotados == 1 ? "" : "s")</span>
+                    <span class="alert-pill-action">Ver →</span>
+                </a>
+            }
+            @if (Model.ProductosBajoStock > 0)
+            {
+                <a asp-controller="Productos" asp-action="Index" asp-route-estado="bajo" class="dashboard-alert-pill alert-pill-warning">
+                    <span class="alert-pill-dot"></span>
+                    <span><strong>@Model.ProductosBajoStock</strong> producto@(Model.ProductosBajoStock == 1 ? "" : "s") bajo stock mínimo</span>
+                    <span class="alert-pill-action">Revisar →</span>
+                </a>
+            }
+            @if (Model.ComprasPendientesCantidad > 0)
+            {
+                <a asp-controller="Compras" asp-action="Index" asp-route-estado="Borrador" class="dashboard-alert-pill alert-pill-info">
+                    <span class="alert-pill-dot"></span>
+                    <span><strong>@Model.ComprasPendientesCantidad</strong> compra@(Model.ComprasPendientesCantidad == 1 ? "" : "s") pendiente@(Model.ComprasPendientesCantidad == 1 ? "" : "s") de recibir (L @Model.ComprasPendientesHnl.ToString("N2", cultura))</span>
+                    <span class="alert-pill-action">Recibir →</span>
+                </a>
+            }
+        </section>
+    }
+
+    <section class="dashboard-hero">
+        <div class="dashboard-hero-copy">
+            <div class="dashboard-kicker"><span></span> ERP UNICAH · PANEL EJECUTIVO</div>
+            <h1>Todo tu negocio,<br /><span>bajo control.</span></h1>
+            <p>
+                @if (!string.IsNullOrWhiteSpace(nombreUsuario))
+                {
+                    <text>Sesión activa como <strong>@nombreUsuario</strong>. </text>
+                }
+                Supervisa ventas, compras, inventario, sucursales y operaciones en tiempo real desde un solo lugar.
+            </p>
+            <div class="dashboard-hero-actions">
+                <a asp-controller="Ventas" asp-action="Create" class="dashboard-button dashboard-button-primary">
+                    <span aria-hidden="true">＋</span> Nueva venta
+                </a>
+                <a asp-controller="Compras" asp-action="Create" class="dashboard-button dashboard-button-ghost">
+                    Registrar compra
+                </a>
+                <a asp-controller="Productos" asp-action="Create" class="dashboard-button dashboard-button-ghost">
+                    Nuevo producto
+                </a>
+                <a asp-controller="Clientes" asp-action="Create" class="dashboard-button dashboard-button-ghost">
+                    Nuevo cliente
+                </a>
+            </div>
+        </div>
+        <div class="dashboard-hero-aside">
+            <div class="dashboard-date">
+                <span>ACTUALIZADO HOY</span>
+                <strong>@Model.FechaActualizacion.ToString("dddd, dd MMMM yyyy", cultura)</strong>
+            </div>
+            <div class="dashboard-hero-divider"></div>
+            <div class="dashboard-hero-summary">
+                <div class="dashboard-summary-icon" aria-hidden="true">↗</div>
+                <div>
+                    <span>Ventas del mes</span>
+                    <strong>L @Model.VentasHnlMes.ToString("N2", cultura)</strong>
+                    <small>
+                        @Model.VentasCantidadMes operación@(Model.VentasCantidadMes == 1 ? "" : "es")
+                        @if (Model.VariacionVentasPorcentaje.HasValue)
+                        {
+                            var signo = Model.VariacionVentasPorcentaje.Value >= 0 ? "+" : "";
+                            <text> · @signo@Model.VariacionVentasPorcentaje.Value.ToString("0.#", cultura)% vs mes anterior</text>
+                        }
+                    </small>
+                </div>
+            </div>
+            <div class="dashboard-hero-mini-grid">
+                <div>
+                    <span>Ticket promedio</span>
+                    <strong>L @Model.TicketPromedioMesHnl.ToString("N2", cultura)</strong>
+                </div>
+                <div>
+                    <span>Balance del mes</span>
+                    <strong class="@(balancePositivo ? "text-mint" : "text-coral")">
+                        @(balancePositivo ? "+" : "")L @Model.BalanceNetoMesHnl.ToString("N2", cultura)
+                    </strong>
+                </div>
+            </div>
+            <div class="dashboard-hero-orb dashboard-hero-orb-one"></div>
+            <div class="dashboard-hero-orb dashboard-hero-orb-two"></div>
+        </div>
+    </section>
+
+    <section class="dashboard-metrics dashboard-metrics-six" aria-label="Indicadores principales">
+        <article class="dashboard-metric">
+            <div class="dashboard-metric-top">
+                <span class="dashboard-metric-icon metric-icon-green" aria-hidden="true">↗</span>
+                <span class="dashboard-metric-label">VENTAS DEL MES</span>
+                @if (Model.VariacionVentasPorcentaje.HasValue)
+                {
+                    var varV = Model.VariacionVentasPorcentaje.Value;
+                    <span class="dashboard-trend-badge @(varV >= 0 ? "trend-up" : "trend-down")">
+                        @(varV >= 0 ? "↑" : "↓") @Math.Abs(varV).ToString("0.#", cultura)%
+                    </span>
+                }
+            </div>
+            <strong class="dashboard-metric-value dashboard-metric-money">L @Model.VentasHnlMes.ToString("N2", cultura)</strong>
+            <div class="dashboard-metric-foot">
+                <span class="metric-dot metric-dot-green"></span>
+                <span>@Model.VentasCantidadMes factura@(Model.VentasCantidadMes == 1 ? "" : "s")</span>
+                <a asp-controller="Ventas" asp-action="Index">Ver ventas <span aria-hidden="true">→</span></a>
+            </div>
+        </article>
+
+        <article class="dashboard-metric">
+            <div class="dashboard-metric-top">
+                <span class="dashboard-metric-icon metric-icon-violet" aria-hidden="true">⇧</span>
+                <span class="dashboard-metric-label">COMPRAS RECIBIDAS</span>
+                @if (Model.VariacionComprasPorcentaje.HasValue)
+                {
+                    var varC = Model.VariacionComprasPorcentaje.Value;
+                    <span class="dashboard-trend-badge @(varC <= 0 ? "trend-up" : "trend-neutral")">
+                        @(varC >= 0 ? "↑" : "↓") @Math.Abs(varC).ToString("0.#", cultura)%
+                    </span>
+                }
+            </div>
+            <strong class="dashboard-metric-value dashboard-metric-money">L @Model.ComprasHnlMes.ToString("N2", cultura)</strong>
+            <div class="dashboard-metric-foot">
+                <span class="metric-dot metric-dot-violet"></span>
+                <span>@Model.ComprasCantidadMes recibida@(Model.ComprasCantidadMes == 1 ? "" : "s") este mes</span>
+                <a asp-controller="Compras" asp-action="Index">Ver compras <span aria-hidden="true">→</span></a>
+            </div>
+        </article>
+
+        <article class="dashboard-metric">
+            <div class="dashboard-metric-top">
+                <span class="dashboard-metric-icon @(balancePositivo ? "metric-icon-green" : "metric-icon-amber")" aria-hidden="true">≈</span>
+                <span class="dashboard-metric-label">BALANCE DEL MES</span>
+            </div>
+            <strong class="dashboard-metric-value dashboard-metric-money @(balancePositivo ? "text-success" : "text-danger")">
+                @(balancePositivo ? "" : "-")L @Math.Abs(Model.BalanceNetoMesHnl).ToString("N2", cultura)
+            </strong>
+            <div class="dashboard-metric-foot">
+                <span class="metric-dot @(balancePositivo ? "metric-dot-green" : "metric-dot-amber")"></span>
+                <span>@(balancePositivo ? "Superávit operativo" : "Egreso mayor a ventas")</span>
+                <a asp-controller="Ventas" asp-action="Index">Detalle <span aria-hidden="true">→</span></a>
+            </div>
+        </article>
+
+        <article class="dashboard-metric">
+            <div class="dashboard-metric-top">
+                <span class="dashboard-metric-icon metric-icon-blue" aria-hidden="true">▦</span>
+                <span class="dashboard-metric-label">VALOR INVENTARIO</span>
+            </div>
+            <strong class="dashboard-metric-value dashboard-metric-money">L @Model.ValorInventarioHnl.ToString("N2", cultura)</strong>
+            <div class="dashboard-metric-foot">
+                <span class="metric-dot metric-dot-blue"></span>
+                <span>@Model.UnidadesInventarioTotal uds. en @Model.ProductosTotal productos</span>
+                <a asp-controller="Productos" asp-action="Index">Inventario <span aria-hidden="true">→</span></a>
+            </div>
+        </article>
+
+        <article class="dashboard-metric @(Model.ProductosBajoStock > 0 ? "dashboard-metric-alert" : "")">
+            <div class="dashboard-metric-top">
+                <span class="dashboard-metric-icon metric-icon-amber" aria-hidden="true">!</span>
+                <span class="dashboard-metric-label">STOCK POR REVISAR</span>
+            </div>
+            <strong class="dashboard-metric-value">@Model.ProductosBajoStock</strong>
+            <div class="dashboard-metric-foot">
+                <span class="metric-dot metric-dot-amber"></span>
+                <span>@(Model.ProductosAgotados > 0 ? $"{Model.ProductosAgotados} agotado(s)" : Model.ProductosBajoStock == 0 ? "Todo en orden" : "bajo el mínimo")</span>
+                <a href="#inventario">Revisar <span aria-hidden="true">→</span></a>
+            </div>
+        </article>
+
+        <article class="dashboard-metric @(Model.ComprasPendientesCantidad > 0 ? "dashboard-metric-alert" : "")">
+            <div class="dashboard-metric-top">
+                <span class="dashboard-metric-icon metric-icon-violet" aria-hidden="true">◷</span>
+                <span class="dashboard-metric-label">COMPRAS EN BORRADOR</span>
+            </div>
+            <strong class="dashboard-metric-value">@Model.ComprasPendientesCantidad</strong>
+            <div class="dashboard-metric-foot">
+                <span class="metric-dot metric-dot-violet"></span>
+                <span>L @Model.ComprasPendientesHnl.ToString("N2", cultura) por recibir</span>
+                <a asp-controller="Compras" asp-action="Index" asp-route-estado="Borrador">Gestionar <span aria-hidden="true">→</span></a>
+            </div>
+        </article>
+    </section>
+
+    <section class="dashboard-main-grid">
+        <article class="dashboard-panel dashboard-chart-panel">
+            <div class="dashboard-panel-heading">
+                <div>
+                    <span class="dashboard-panel-eyebrow">MOVIMIENTO FINANCIERO</span>
+                    <h2>Ventas y compras</h2>
+                    <p>Comparativo de los últimos seis meses, expresado en lempiras (HNL).</p>
+                </div>
+                <span class="dashboard-period-pill">6 MESES</span>
+            </div>
+
+            <div class="dashboard-chart-legend">
+                <span><i class="legend-swatch legend-sales"></i>Ventas</span>
+                <span><i class="legend-swatch legend-purchases"></i>Compras recibidas</span>
+                <span class="dashboard-chart-currency">HNL · Máx: L @Model.ChartMaximoHnl.ToString("N0", cultura)</span>
+            </div>
+
+            <div class="dashboard-chart" role="img" aria-label="Gráfico mensual comparativo de ventas y compras recibidas en HNL">
+                <div class="dashboard-chart-grid">
+                    <span></span><span></span><span></span><span></span>
+                </div>
+                <div class="dashboard-chart-columns">
+                    @foreach (var mes in Model.Evolucion)
+                    {
+                        <div class="dashboard-chart-column">
+                            <div class="dashboard-chart-bars">
+                                <span class="dashboard-bar dashboard-bar-sales"
+                                      style="height: @(mes.VentasAltura)%"
+                                      title="@mes.Etiqueta · Ventas: L @mes.VentasHnl.ToString("N2", cultura)"></span>
+                                <span class="dashboard-bar dashboard-bar-purchases"
+                                      style="height: @(mes.ComprasAltura)%"
+                                      title="@mes.Etiqueta · Compras recibidas: L @mes.ComprasHnl.ToString("N2", cultura)"></span>
+                            </div>
+                            <span class="dashboard-chart-month">@mes.Etiqueta</span>
+                            <span class="dashboard-chart-value" title="Balance neto del mes">
+                                @(mes.VentasHnl > 0 || mes.ComprasHnl > 0 ? $"L {(mes.VentasHnl / 1000m).ToString("0.#", cultura)}k" : "—")
+                            </span>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="dashboard-chart-caption">
+                <span>Total histórico facturado: <strong>L @Model.VentasTotalesHnl.ToString("N2", cultura)</strong> (@Model.VentasTotalesCantidad ventas)</span>
+                <a asp-controller="Ventas" asp-action="Index">Ver historial completo <span aria-hidden="true">→</span></a>
+            </div>
+        </article>
+
+        <article class="dashboard-panel dashboard-inventory-panel" id="inventario">
+            <div class="dashboard-panel-heading">
+                <div>
+                    <span class="dashboard-panel-eyebrow">INVENTARIO</span>
+                    <h2>Estado del stock</h2>
+                    <p>Productos frente a su existencia mínima.</p>
+                </div>
+                <a asp-controller="Productos" asp-action="Index" class="dashboard-icon-link" aria-label="Abrir inventario">→</a>
+            </div>
+
+            <div class="dashboard-stock-overview">
+                <div class="dashboard-stock-number">
+                    <strong>@Model.ProductosBajoStock</strong>
+                    <span>de @Model.ProductosTotal productos necesitan atención</span>
+                </div>
+                <div class="dashboard-stock-track" role="progressbar"
+                     aria-valuenow="@Model.ExistenciaSaludablePorcentaje" aria-valuemin="0" aria-valuemax="100"
+                     aria-label="Porcentaje de productos con stock saludable">
+                    <span style="width: @(Model.ExistenciaSaludablePorcentaje.ToString(CultureInfo.InvariantCulture))%"></span>
+                </div>
+                <div class="dashboard-stock-legend">
+                    <span><i class="legend-swatch legend-stock-ok"></i>Stock saludable <strong>@Model.ExistenciaSaludablePorcentaje.ToString("0.#", cultura)%</strong></span>
+                    <span><i class="legend-swatch legend-stock-low"></i>Por revisar <strong>@Model.ProductosBajoStock</strong></span>
+                </div>
+            </div>
+
+            <div class="dashboard-stock-list">
+                <div class="dashboard-list-title">
+                    <strong>Alertas de existencias</strong>
+                    <span>@Model.ProductosBajoStock</span>
+                </div>
+                @if (Model.StockCritico.Count == 0)
+                {
+                    <div class="dashboard-empty-inline">
+                        <span class="dashboard-empty-check">✓</span>
+                        <span>¡Excelente! No hay productos bajo el mínimo.</span>
+                    </div>
+                }
+                else
+                {
+                    @foreach (var producto in Model.StockCritico)
+                    {
+                        var baseExistencia = Math.Max(producto.ExistenciaMinima, 1);
+                        var progreso = Math.Clamp((int)Math.Round(producto.Existencia * 100d / baseExistencia), 0, 100);
+                        var inicial = string.IsNullOrWhiteSpace(producto.Nombre) ? "P" : producto.Nombre[..1].ToUpper(cultura);
+                        <div class="dashboard-stock-item">
+                            <div class="dashboard-stock-item-main">
+                                <span class="dashboard-product-avatar">@inicial</span>
+                                <div class="dashboard-stock-product-name">
+                                    <strong>@producto.Nombre</strong>
+                                    <small>@producto.Codigo · L @producto.Precio.ToString("N2", cultura)</small>
+                                </div>
+                                <div class="dashboard-stock-count">
+                                    <strong class="@(producto.Existencia == 0 ? "text-danger" : "")">@producto.Existencia</strong>
+                                    <small>/ @producto.ExistenciaMinima min.</small>
+                                </div>
+                                <a asp-controller="Compras" asp-action="Create" class="btn btn-sm btn-outline-success dashboard-restock-btn" title="Crear compra para reabastecer">
+                                    Reponer
+                                </a>
+                            </div>
+                            <div class="dashboard-stock-item-track">
+                                <span style="width: @(progreso)%"></span>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </article>
+    </section>
+
+    <section class="dashboard-analytics-grid">
+        <article class="dashboard-panel">
+            <div class="dashboard-panel-heading dashboard-activity-heading">
+                <div>
+                    <span class="dashboard-panel-eyebrow">RENDIMIENTO</span>
+                    <h2>Productos más vendidos</h2>
+                    <p>Top 5 por ingresos acumulados en lempiras.</p>
+                </div>
+                <a asp-controller="Productos" asp-action="Index" class="dashboard-text-link">Ver catálogo <span aria-hidden="true">→</span></a>
+            </div>
+            @if (Model.TopProductos.Count == 0)
+            {
+                <div class="dashboard-empty-state">
+                    <span class="dashboard-empty-icon">▦</span>
+                    <strong>Sin ventas de productos aún</strong>
+                    <span>Cuando registres ventas, aquí verás los artículos líderes.</span>
+                </div>
+            }
+            else
+            {
+                <div class="dashboard-top-list">
+                    @foreach (var item in Model.TopProductos)
+                    {
+                        <div class="dashboard-top-row">
+                            <div class="dashboard-top-header">
+                                <div>
+                                    <strong>@item.Nombre</strong>
+                                    <small>@item.Codigo · @item.UnidadesVendidas ud@(item.UnidadesVendidas == 1 ? "" : "s").</small>
+                                </div>
+                                <span class="dashboard-top-amount">L @item.IngresosHnl.ToString("N2", cultura)</span>
+                            </div>
+                            <div class="dashboard-progress-track">
+                                <span style="width: @(item.Porcentaje)%"></span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </article>
+
+        <article class="dashboard-panel">
+            <div class="dashboard-panel-heading dashboard-activity-heading">
+                <div>
+                    <span class="dashboard-panel-eyebrow">CANALES Y SEDES</span>
+                    <h2>Ventas por método y sucursal</h2>
+                    <p>Distribución histórica del volumen facturado.</p>
+                </div>
+                <a asp-controller="Sucursales" asp-action="Index" class="dashboard-text-link">Sucursales <span aria-hidden="true">→</span></a>
+            </div>
+
+            @if (Model.VentasPorMetodoPago.Count == 0 && Model.VentasPorSucursal.Count == 0)
+            {
+                <div class="dashboard-empty-state">
+                    <span class="dashboard-empty-icon">¤</span>
+                    <strong>Sin distribución disponible</strong>
+                    <span>Registra ventas para visualizar métodos de pago y sucursales.</span>
+                </div>
+            }
+            else
+            {
+                <div class="dashboard-dist-columns">
+                    <div>
+                        <div class="dashboard-dist-subtitle">Por método de pago</div>
+                        <div class="dashboard-top-list">
+                            @foreach (var metodo in Model.VentasPorMetodoPago)
+                            {
+                                <div class="dashboard-top-row">
+                                    <div class="dashboard-top-header">
+                                        <div>
+                                            <strong>@metodo.Etiqueta</strong>
+                                            <small>@metodo.Cantidad venta@(metodo.Cantidad == 1 ? "" : "s") (@metodo.Porcentaje.ToString("0.#", cultura)%)</small>
+                                        </div>
+                                        <span class="dashboard-top-amount">L @metodo.MontoHnl.ToString("N2", cultura)</span>
+                                    </div>
+                                    <div class="dashboard-progress-track track-violet">
+                                        <span style="width: @(metodo.Porcentaje.ToString(CultureInfo.InvariantCulture))%"></span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div>
+                        <div class="dashboard-dist-subtitle">Por sucursal</div>
+                        <div class="dashboard-top-list">
+                            @foreach (var sucursal in Model.VentasPorSucursal)
+                            {
+                                <div class="dashboard-top-row">
+                                    <div class="dashboard-top-header">
+                                        <div>
+                                            <strong>@sucursal.Etiqueta</strong>
+                                            <small>@sucursal.Cantidad venta@(sucursal.Cantidad == 1 ? "" : "s") (@sucursal.Porcentaje.ToString("0.#", cultura)%)</small>
+                                        </div>
+                                        <span class="dashboard-top-amount">L @sucursal.MontoHnl.ToString("N2", cultura)</span>
+                                    </div>
+                                    <div class="dashboard-progress-track track-blue">
+                                        <span style="width: @(sucursal.Porcentaje.ToString(CultureInfo.InvariantCulture))%"></span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </article>
+    </section>
+
+    <section class="dashboard-secondary-grid">
+        <article class="dashboard-panel dashboard-activity-panel">
+            <div class="dashboard-panel-heading dashboard-activity-heading">
+                <div>
+                    <span class="dashboard-panel-eyebrow">ACTIVIDAD RECIENTE</span>
+                    <h2>Últimas ventas</h2>
+                </div>
+                <a asp-controller="Ventas" asp-action="Index" class="dashboard-text-link">Todas las ventas <span aria-hidden="true">→</span></a>
+            </div>
+            @if (Model.VentasRecientes.Count == 0)
+            {
+                <div class="dashboard-empty-state">
+                    <span class="dashboard-empty-icon">↗</span>
+                    <strong>Aún no hay ventas</strong>
+                    <span>Cuando registres una venta, aparecerá aquí.</span>
+                </div>
+            }
+            else
+            {
+                <div class="dashboard-activity-list">
+                    @foreach (var venta in Model.VentasRecientes)
+                    {
+                        <a asp-controller="Ventas" asp-action="Details" asp-route-id="@venta.Id" class="dashboard-activity-row">
+                            <span class="dashboard-activity-avatar activity-avatar-green">V</span>
+                            <span class="dashboard-activity-info">
+                                <strong>@venta.Cliente.Nombre</strong>
+                                <small>@venta.NumeroFactura · @venta.Sucursal.Nombre · @venta.MetodoPago.Nombre · @venta.Fecha.ToString("dd MMM, HH:mm", cultura)</small>
+                            </span>
+                            <span class="dashboard-activity-amount">
+                                <strong>@venta.Moneda.Simbolo @venta.Total.ToString("N2", cultura)</strong>
+                                <small>@venta.Moneda.Codigo</small>
+                            </span>
+                        </a>
+                    }
+                </div>
+            }
+        </article>
+
+        <article class="dashboard-panel dashboard-activity-panel">
+            <div class="dashboard-panel-heading dashboard-activity-heading">
+                <div>
+                    <span class="dashboard-panel-eyebrow">ABASTECIMIENTO</span>
+                    <h2>Últimas compras</h2>
+                </div>
+                <a asp-controller="Compras" asp-action="Index" class="dashboard-text-link">Todas las compras <span aria-hidden="true">→</span></a>
+            </div>
+            @if (Model.ComprasRecientes.Count == 0)
+            {
+                <div class="dashboard-empty-state">
+                    <span class="dashboard-empty-icon">⇧</span>
+                    <strong>Aún no hay compras</strong>
+                    <span>Registra una compra para ver su estado aquí.</span>
+                </div>
+            }
+            else
+            {
+                <div class="dashboard-activity-list">
+                    @foreach (var compra in Model.ComprasRecientes)
+                    {
+                        <a asp-controller="Compras" asp-action="Details" asp-route-id="@compra.Id" class="dashboard-activity-row">
+                            <span class="dashboard-activity-avatar activity-avatar-violet">C</span>
+                            <span class="dashboard-activity-info">
+                                <strong>@compra.Proveedor.Nombre</strong>
+                                <small>@compra.NumeroCompra · @compra.FechaCompra.ToString("dd MMM, yyyy", cultura)</small>
+                            </span>
+                            <span class="dashboard-activity-amount">
+                                <strong>@compra.Moneda.Simbolo @compra.Total.ToString("N2", cultura)</strong>
+                                <small>@compra.Estado · @compra.Moneda.Codigo</small>
+                            </span>
+                        </a>
+                    }
+                </div>
+            }
+        </article>
+    </section>
+
+    <section class="dashboard-panel dashboard-modules-hub" aria-labelledby="hub-title">
+        <div class="dashboard-panel-heading">
+            <div>
+                <span class="dashboard-panel-eyebrow">CENTRO DE MÓDULOS</span>
+                <h2 id="hub-title">Acceso directo a todo el sistema</h2>
+                <p>Navega rápidamente a cualquier módulo operativo o catálogo de configuración.</p>
+            </div>
+            <span class="dashboard-bottom-note">Todos los módulos integrados</span>
+        </div>
+
+        <div class="dashboard-module-grid">
+            <a asp-controller="Ventas" asp-action="Index" class="dashboard-module-card">
+                <span class="dashboard-module-icon metric-icon-green">▤</span>
+                <div class="dashboard-module-copy">
+                    <strong>Ventas y Facturación</strong>
+                    <small>Facturas, PDF y control de ingresos</small>
+                </div>
+                <span class="dashboard-module-count">@Model.VentasTotalesCantidad</span>
+            </a>
+
+            <a asp-controller="Compras" asp-action="Index" class="dashboard-module-card">
+                <span class="dashboard-module-icon metric-icon-violet">⇧</span>
+                <div class="dashboard-module-copy">
+                    <strong>Compras</strong>
+                    <small>Órdenes, recepciones y costos</small>
+                </div>
+                <span class="dashboard-module-count">@Model.ComprasPendientesCantidad pend.</span>
+            </a>
+
+            <a asp-controller="Productos" asp-action="Index" class="dashboard-module-card">
+                <span class="dashboard-module-icon metric-icon-blue">▦</span>
+                <div class="dashboard-module-copy">
+                    <strong>Inventario</strong>
+                    <small>Productos, precios y existencias</small>
+                </div>
+                <span class="dashboard-module-count">@Model.ProductosTotal</span>
+            </a>
+
+            <a asp-controller="Clientes" asp-action="Index" class="dashboard-module-card">
+                <span class="dashboard-module-icon metric-icon-blue">♙</span>
+                <div class="dashboard-module-copy">
+                    <strong>Clientes</strong>
+                    <small>Cartera de clientes activos</small>
+                </div>
+                <span class="dashboard-module-count">@Model.ClientesActivos</span>
+            </a>
+
+            <a asp-controller="Proveedores" asp-action="Index" class="dashboard-module-card">
+                <span class="dashboard-module-icon metric-icon-violet">▣</span>
+                <div class="dashboard-module-copy">
+                    <strong>Proveedores</strong>
+                    <small>RTN, categorías y contactos</small>
+                </div>
+                <span class="dashboard-module-count">@Model.ProveedoresActivos</span>
+            </a>
+
+            <a asp-controller="Empleados" asp-action="Index" class="dashboard-module-card">
+                <span class="dashboard-module-icon metric-icon-amber">♟</span>
+                <div class="dashboard-module-copy">
+                    <strong>Empleados</strong>
+                    <small>Personal, identidad y fotografías</small>
+                </div>
+                <span class="dashboard-module-count">@Model.EmpleadosActivos</span>
+            </a>
+
+            <a asp-controller="Sucursales" asp-action="Index" class="dashboard-module-card">
+                <span class="dashboard-module-icon metric-icon-green">⌖</span>
+                <div class="dashboard-module-copy">
+                    <strong>Sucursales</strong>
+                    <small>Sedes operativas y datos fiscales</small>
+                </div>
+                <span class="dashboard-module-count">@Model.SucursalesActivas</span>
+            </a>
+
+            <a asp-controller="Impuestos" asp-action="Index" class="dashboard-module-card">
+                <span class="dashboard-module-icon metric-icon-amber">%</span>
+                <div class="dashboard-module-copy">
+                    <strong>Impuestos</strong>
+                    <small>Tasas ISV y productos exentos</small>
+                </div>
+                <span class="dashboard-module-count">@Model.ImpuestosActivos</span>
+            </a>
+
+            <a asp-controller="Monedas" asp-action="Index" class="dashboard-module-card">
+                <span class="dashboard-module-icon metric-icon-green">$</span>
+                <div class="dashboard-module-copy">
+                    <strong>Monedas</strong>
+                    <small>Divisas y tipo de cambio</small>
+                </div>
+                <span class="dashboard-module-count">@Model.MonedasActivas</span>
+            </a>
+
+            <a asp-controller="MetodosPago" asp-action="Index" class="dashboard-module-card">
+                <span class="dashboard-module-icon metric-icon-blue">¤</span>
+                <div class="dashboard-module-copy">
+                    <strong>Métodos de pago</strong>
+                    <small>Efectivo, tarjeta, transferencia</small>
+                </div>
+                <span class="dashboard-module-count">@Model.MetodosPagoActivos</span>
+            </a>
+
+            @if (User.IsInRole(ErpUnicah.Models.RolesAplicacion.Administrador))
+            {
+                <a asp-controller="Usuarios" asp-action="Index" class="dashboard-module-card">
+                    <span class="dashboard-module-icon metric-icon-violet">⚙</span>
+                    <div class="dashboard-module-copy">
+                        <strong>Usuarios y Roles</strong>
+                        <small>Cuentas, permisos y seguridad</small>
+                    </div>
+                    <span class="dashboard-module-count">@Model.UsuariosActivos</span>
+                </a>
+            }
+        </div>
+    </section>
+</div>

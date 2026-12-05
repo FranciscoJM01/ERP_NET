@@ -1,0 +1,19 @@
+@model ErpUnicah.Models.Impuesto
+
+<div class="mb-3">
+    <label asp-for="Nombre" class="form-label"></label>
+    <input asp-for="Nombre" class="form-control" />
+    <span asp-validation-for="Nombre" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="TasaPorcentaje" class="form-label"></label>
+    <div class="input-group">
+        <input asp-for="TasaPorcentaje" class="form-control" type="number" min="0" max="100" step="0.01" />
+        <span class="input-group-text">%</span>
+    </div>
+    <span asp-validation-for="TasaPorcentaje" class="text-danger"></span>
+</div>
+<div class="form-check mb-3">
+    <input asp-for="Activo" class="form-check-input" />
+    <label asp-for="Activo" class="form-check-label"></label>
+</div>

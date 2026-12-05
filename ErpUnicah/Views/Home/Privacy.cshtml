@@ -1,0 +1,28 @@
+﻿@{
+    ViewData["Title"] = "Acerca del sistema";
+}
+
+<div class="bg-white rounded-3 shadow-sm p-4 p-md-5">
+    <span class="badge text-bg-success mb-2">ERP UNICAH · v2.0</span>
+    <h1 class="h2 mb-3">Acerca del sistema de gestión empresarial</h1>
+    <p class="text-muted">
+        <strong>ERP UNICAH</strong> integra la gestión comercial, operativa y administrativa en una sola plataforma web:
+        facturación con exportación a PDF, control de inventario y alertas de stock mínimo, compras a proveedores con recepción de mercancía,
+        administración de clientes, empleados, sucursales, monedas, métodos de pago, impuestos y control de acceso por roles.
+    </p>
+    <hr class="my-4" />
+    <div class="row g-3">
+        <div class="col-md-4">
+            <h2 class="h6 fw-bold">Seguridad y acceso</h2>
+            <p class="small text-muted mb-0">Autenticación con ASP.NET Core Identity, bloqueo ante intentos fallidos y separación entre roles Administrador y Usuario.</p>
+        </div>
+        <div class="col-md-4">
+            <h2 class="h6 fw-bold">Integridad transaccional</h2>
+            <p class="small text-muted mb-0">Las ventas descuentan inventario de forma atómica y las compras únicamente incrementan existencias al ser recibidas.</p>
+        </div>
+        <div class="col-md-4">
+            <h2 class="h6 fw-bold">Multimoneda y sucursales</h2>
+            <p class="small text-muted mb-0">Soporte para múltiples monedas con tipo de cambio por operación, impuestos configurables por producto y múltiples sucursales.</p>
+        </div>
+    </div>
+</div>

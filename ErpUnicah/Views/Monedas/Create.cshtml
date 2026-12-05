@@ -1,0 +1,22 @@
+@model ErpUnicah.Models.Moneda
+
+@{
+    ViewData["Title"] = "Nueva moneda";
+}
+
+<h1 class="h2">Nueva moneda</h1>
+<hr />
+<div class="row">
+    <div class="col-lg-6">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <partial name="_MonedaForm" model="Model" />
+            <button type="submit" class="btn btn-primary">Guardar moneda</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

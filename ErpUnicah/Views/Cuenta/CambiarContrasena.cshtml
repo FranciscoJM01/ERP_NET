@@ -1,0 +1,37 @@
+@model ErpUnicah.Models.ViewModels.CambiarContrasenaViewModel
+
+@{
+    ViewData["Title"] = "Cambiar contraseña";
+}
+
+<h1 class="h2">Cambiar contraseña</h1>
+<hr />
+<div class="row">
+    <div class="col-lg-6">
+        <form asp-action="CambiarContrasena" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="mb-3">
+                <label asp-for="ContrasenaActual" class="form-label"></label>
+                <input asp-for="ContrasenaActual" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="ContrasenaActual" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="NuevaContrasena" class="form-label"></label>
+                <input asp-for="NuevaContrasena" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="NuevaContrasena" class="text-danger"></span>
+                <div class="form-text">Mínimo 12 caracteres, con mayúsculas, minúsculas, números y símbolos.</div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ConfirmarContrasena" class="form-label"></label>
+                <input asp-for="ConfirmarContrasena" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmarContrasena" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Actualizar contraseña</button>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

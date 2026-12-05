@@ -1,0 +1,17 @@
+@model ErpUnicah.Models.Moneda
+
+@{
+    ViewData["Title"] = "Eliminar moneda";
+}
+
+<h1 class="h2">Eliminar moneda</h1>
+<div class="alert alert-warning">
+    ¿Está seguro de que desea eliminar <strong>@Model.Codigo - @Model.Nombre</strong>?
+    Las monedas usadas en operaciones no se pueden eliminar.
+</div>
+
+<form asp-action="Delete">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Eliminar</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+</form>

@@ -1,0 +1,142 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ErpUnicah</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @{
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+        var homeActive = currentController == "Home" && currentAction == "Index";
+        var privacyActive = currentController == "Home" && currentAction == "Privacy";
+        var inventoryActive = currentController == "Productos";
+        var clientsActive = currentController == "Clientes";
+        var suppliersActive = currentController == "Proveedores";
+        var employeesActive = currentController == "Empleados";
+        var purchasesActive = currentController == "Compras";
+        var taxesActive = currentController == "Impuestos";
+        var salesActive = currentController == "Ventas";
+        var currenciesActive = currentController == "Monedas";
+        var paymentMethodsActive = currentController == "MetodosPago";
+        var branchesActive = currentController == "Sucursales";
+    }
+
+    <div class="app-layout">
+        <aside class="app-sidebar" id="app-sidebar" aria-label="Navegación principal">
+            <a class="sidebar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark">EU</span>
+                <span class="brand-copy">
+                    <strong>ERP UNICAH</strong>
+                    <small>Gestión empresarial</small>
+                </span>
+            </a>
+
+            <div class="sidebar-section-label">MENÚ PRINCIPAL</div>
+            <nav class="sidebar-nav">
+                <a class="sidebar-link @(homeActive ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="sidebar-icon" aria-hidden="true">⌂</span>
+                    <span>Inicio</span>
+                </a>
+                <a class="sidebar-link @(inventoryActive ? "active" : "")" asp-area="" asp-controller="Productos" asp-action="Index">
+                    <span class="sidebar-icon" aria-hidden="true">▦</span>
+                    <span>Inventario</span>
+                </a>
+                <a class="sidebar-link @(clientsActive ? "active" : "")" asp-area="" asp-controller="Clientes" asp-action="Index">
+                    <span class="sidebar-icon" aria-hidden="true">♙</span>
+                    <span>Clientes</span>
+                </a>
+                <a class="sidebar-link @(suppliersActive ? "active" : "")" asp-area="" asp-controller="Proveedores" asp-action="Index">
+                    <span class="sidebar-icon" aria-hidden="true">▣</span>
+                    <span>Proveedores</span>
+                </a>
+                <a class="sidebar-link @(purchasesActive ? "active" : "")" asp-area="" asp-controller="Compras" asp-action="Index">
+                    <span class="sidebar-icon" aria-hidden="true">⇧</span>
+                    <span>Compras</span>
+                </a>
+                <a class="sidebar-link @(employeesActive ? "active" : "")" asp-area="" asp-controller="Empleados" asp-action="Index">
+                    <span class="sidebar-icon" aria-hidden="true">♟</span>
+                    <span>Empleados</span>
+                </a>
+                <a class="sidebar-link @(taxesActive ? "active" : "")" asp-area="" asp-controller="Impuestos" asp-action="Index">
+                    <span class="sidebar-icon" aria-hidden="true">%</span>
+                    <span>Impuestos</span>
+                </a>
+                <a class="sidebar-link @(salesActive ? "active" : "")" asp-area="" asp-controller="Ventas" asp-action="Index">
+                    <span class="sidebar-icon" aria-hidden="true">▤</span>
+                    <span>Ventas</span>
+                </a>
+                <a class="sidebar-link @(currenciesActive ? "active" : "")" asp-area="" asp-controller="Monedas" asp-action="Index">
+                    <span class="sidebar-icon" aria-hidden="true">$</span>
+                    <span>Monedas</span>
+                </a>
+                <a class="sidebar-link @(paymentMethodsActive ? "active" : "")" asp-area="" asp-controller="MetodosPago" asp-action="Index">
+                    <span class="sidebar-icon" aria-hidden="true">¤</span>
+                    <span>Métodos de pago</span>
+                </a>
+                <a class="sidebar-link @(branchesActive ? "active" : "")" asp-area="" asp-controller="Sucursales" asp-action="Index">
+                    <span class="sidebar-icon" aria-hidden="true">⌖</span>
+                    <span>Sucursales</span>
+                </a>
+                @if (User.IsInRole(ErpUnicah.Models.RolesAplicacion.Administrador))
+                {
+                    <a class="sidebar-link @(currentController == "Usuarios" ? "active" : "")" asp-area="" asp-controller="Usuarios" asp-action="Index">
+                        <span class="sidebar-icon" aria-hidden="true">♟</span>
+                        <span>Usuarios</span>
+                    </a>
+                }
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a class="sidebar-link @(privacyActive ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Privacy">
+                    <span class="sidebar-icon" aria-hidden="true">ⓘ</span>
+                    <span>Privacidad</span>
+                </a>
+                <div class="sidebar-caption">ERP UNICAH <span>·</span> Administración</div>
+            </div>
+        </aside>
+
+        <button class="sidebar-backdrop" id="sidebar-backdrop" type="button" aria-label="Cerrar menú"></button>
+
+        <div class="app-main">
+            <header class="app-topbar">
+                <button class="sidebar-toggle" id="sidebar-toggle" type="button"
+                        aria-label="Abrir menú" aria-controls="app-sidebar" aria-expanded="false">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <div class="topbar-heading">
+                    <span class="topbar-kicker">ERP UNICAH</span>
+                    <span class="topbar-title">@ViewData["Title"]</span>
+                </div>
+                <div class="d-flex align-items-center gap-3 ms-auto">
+                    <span class="text-muted small">@User.Identity?.Name</span>
+                    <a asp-controller="Cuenta" asp-action="CambiarContrasena" class="btn btn-sm btn-outline-secondary">Cambiar contraseña</a>
+                    <form asp-controller="Cuenta" asp-action="CerrarSesion" method="post">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Cerrar sesión</button>
+                    </form>
+                </div>
+            </header>
+
+            <main role="main" class="app-content">
+                @RenderBody()
+            </main>
+
+            <footer class="app-footer">
+                <span>&copy; @DateTime.Now.Year ERP UNICAH</span>
+                <span>Sistema de gestión</span>
+            </footer>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

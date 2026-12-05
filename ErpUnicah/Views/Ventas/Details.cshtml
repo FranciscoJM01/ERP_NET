@@ -1,0 +1,87 @@
+@model ErpUnicah.Models.Venta
+
+@{
+    ViewData["Title"] = $"Factura {Model.NumeroFactura}";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h2 mb-1">Factura @Model.NumeroFactura</h1>
+        <p class="text-muted mb-0">Emitida el @Model.Fecha.ToString("dd/MM/yyyy HH:mm")</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="FacturaPdf" asp-route-id="@Model.Id" class="btn btn-primary">Descargar PDF</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver a ventas</a>
+    </div>
+</div>
+
+@if (TempData["Mensaje"] is string mensaje)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @mensaje
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+<div class="bg-white rounded-3 shadow-sm p-4 mb-4">
+    <dl class="row mb-0">
+        <dt class="col-sm-3">Cliente</dt>
+        <dd class="col-sm-9 fw-semibold">@Model.Cliente.Nombre</dd>
+        <dt class="col-sm-3">Teléfono</dt>
+        <dd class="col-sm-9">@(Model.Cliente.Telefono ?? "—")</dd>
+        <dt class="col-sm-3">Correo</dt>
+        <dd class="col-sm-9">@(Model.Cliente.Correo ?? "—")</dd>
+        <dt class="col-sm-3">Moneda</dt>
+        <dd class="col-sm-9">@Model.Moneda.Codigo - @Model.Moneda.Nombre</dd>
+        <dt class="col-sm-3">Tipo de cambio</dt>
+        <dd class="col-sm-9">1 @Model.Moneda.Codigo = @Model.TipoCambio.ToString("N6") HNL</dd>
+        <dt class="col-sm-3">Método de pago</dt>
+        <dd class="col-sm-9">@Model.MetodoPago.Nombre</dd>
+        <dt class="col-sm-3">Sucursal</dt>
+        <dd class="col-sm-9">@Model.Sucursal.Nombre</dd>
+    </dl>
+</div>
+
+<div class="table-responsive bg-white rounded-3 shadow-sm mb-4">
+    <table class="table table-striped align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th class="text-end">Cantidad</th>
+                <th class="text-end">Precio unitario</th>
+                <th>Impuesto</th>
+                <th class="text-end">Monto impuesto</th>
+                <th class="text-end">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var detalle in Model.Detalles)
+            {
+                var subtotalLinea = detalle.PrecioUnitario * detalle.Cantidad;
+                <tr>
+                    <td class="fw-semibold">@detalle.NombreProducto</td>
+                    <td class="text-end">@detalle.Cantidad</td>
+                    <td class="text-end">@Model.Moneda.Simbolo @detalle.PrecioUnitario.ToString("N2")</td>
+                    <td>@(detalle.ImpuestoNombre ?? (detalle.ProductoExento ? "Exento" : "Impuesto")) (@((detalle.TasaImpuesto * 100).ToString("0.##"))%)</td>
+                    <td class="text-end">@Model.Moneda.Simbolo @detalle.Impuesto.ToString("N2")</td>
+                    <td class="text-end fw-semibold">@Model.Moneda.Simbolo @((subtotalLinea + detalle.Impuesto).ToString("N2"))</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="row justify-content-end">
+    <div class="col-md-5 col-lg-4">
+        <div class="erp-summary-card">
+            <dl class="row mb-0">
+                <dt class="col-6">Subtotal</dt>
+                <dd class="col-6 text-end">@Model.Moneda.Simbolo @Model.Subtotal.ToString("N2")</dd>
+                <dt class="col-6">Impuestos</dt>
+                <dd class="col-6 text-end">@Model.Moneda.Simbolo @Model.Impuesto.ToString("N2")</dd>
+                <dt class="col-6 fs-5 pt-2 border-top">Total</dt>
+                <dd class="col-6 text-end fs-5 fw-bold pt-2 border-top mb-0">@Model.Moneda.Simbolo @Model.Total.ToString("N2")</dd>
+            </dl>
+        </div>
+    </div>
+</div>

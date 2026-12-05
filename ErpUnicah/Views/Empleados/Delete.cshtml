@@ -1,0 +1,39 @@
+@model ErpUnicah.Models.Empleado
+
+@{
+    ViewData["Title"] = "Eliminar empleado";
+}
+
+<h1 class="h2">Eliminar empleado</h1>
+<div class="alert alert-warning">
+    ¿Está seguro de que desea eliminar a <strong>@Model.Nombre</strong>?
+</div>
+@if (ViewBag.UsuarioAsignado is string correoUsuario)
+{
+    <div class="alert alert-danger">
+        Este empleado está vinculado a la cuenta @correoUsuario. No se puede eliminar hasta cambiar esa vinculación.
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Fotografia))
+{
+    <p><img src="@Model.Fotografia" alt="Fotografía de @Model.Nombre"
+            width="88" height="88" class="rounded-circle object-fit-cover" /></p>
+}
+
+<dl class="row">
+    <dt class="col-sm-3">Identidad</dt>
+    <dd class="col-sm-9">@Model.Identidad</dd>
+    <dt class="col-sm-3">Correo</dt>
+    <dd class="col-sm-9">@Model.Correo</dd>
+    <dt class="col-sm-3">Teléfono</dt>
+    <dd class="col-sm-9">@Model.Telefono</dd>
+    <dt class="col-sm-3">Estado</dt>
+    <dd class="col-sm-9">@(Model.Activo ? "Activo" : "Inactivo")</dd>
+</dl>
+
+<form asp-action="Delete">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger" disabled="@(ViewBag.UsuarioAsignado is string)">Eliminar empleado</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+</form>

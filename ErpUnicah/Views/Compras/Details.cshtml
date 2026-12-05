@@ -1,0 +1,118 @@
+@model ErpUnicah.Models.Compra
+
+@{
+    ViewData["Title"] = $"Compra {Model.NumeroCompra}";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h2 mb-1">Compra @Model.NumeroCompra</h1>
+        <span class="badge @(Model.Estado switch
+              {
+                  ErpUnicah.Models.EstadoCompra.Recibida => "text-bg-success",
+                  ErpUnicah.Models.EstadoCompra.Cancelada => "text-bg-secondary",
+                  _ => "text-bg-warning"
+              })">@Model.Estado</span>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Volver a compras</a>
+</div>
+
+@if (TempData["Mensaje"] is string mensaje)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @mensaje
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-warning">@error</div>
+}
+
+<dl class="row">
+    <dt class="col-sm-3">Proveedor</dt>
+    <dd class="col-sm-9">@Model.Proveedor.Nombre</dd>
+    <dt class="col-sm-3">Factura del proveedor</dt>
+    <dd class="col-sm-9">@Model.NumeroFacturaProveedor</dd>
+    <dt class="col-sm-3">Moneda</dt>
+    <dd class="col-sm-9">@Model.Moneda.Codigo - @Model.Moneda.Nombre</dd>
+    <dt class="col-sm-3">Tipo de cambio</dt>
+    <dd class="col-sm-9">1 @Model.Moneda.Codigo = @Model.TipoCambio.ToString("N6") HNL</dd>
+    <dt class="col-sm-3">Método de pago</dt>
+    <dd class="col-sm-9">@Model.MetodoPago.Nombre</dd>
+    <dt class="col-sm-3">Sucursal</dt>
+    <dd class="col-sm-9">@Model.Sucursal.Nombre</dd>
+    <dt class="col-sm-3">Fecha de compra</dt>
+    <dd class="col-sm-9">@Model.FechaCompra.ToString("dd/MM/yyyy")</dd>
+    <dt class="col-sm-3">Registrada por</dt>
+    <dd class="col-sm-9">@(Model.Empleado?.Nombre ?? "Sin asignar")</dd>
+    @if (Model.FechaRecepcion.HasValue)
+    {
+        <dt class="col-sm-3">Fecha de recepción</dt>
+        <dd class="col-sm-9">@Model.FechaRecepcion.Value.ToString("dd/MM/yyyy HH:mm")</dd>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.Observaciones))
+    {
+        <dt class="col-sm-3">Observaciones</dt>
+        <dd class="col-sm-9">@Model.Observaciones</dd>
+    }
+</dl>
+
+<div class="table-responsive bg-white rounded-3 shadow-sm">
+    <table class="table table-striped align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Impuesto</th>
+                <th class="text-end">Cantidad</th>
+                <th class="text-end">Costo unitario</th>
+                <th class="text-end">Descuento</th>
+                <th class="text-end">Impuesto</th>
+                <th class="text-end">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var detalle in Model.Detalles)
+            {
+                <tr>
+                    <td>@detalle.NombreProducto</td>
+                    <td>@detalle.NombreImpuesto (@((detalle.TasaImpuesto * 100).ToString("0.##"))%)</td>
+                    <td class="text-end">@detalle.Cantidad</td>
+                    <td class="text-end">@Model.Moneda.Simbolo @detalle.CostoUnitario.ToString("N2")</td>
+                    <td class="text-end">@Model.Moneda.Simbolo @detalle.Descuento.ToString("N2")</td>
+                    <td class="text-end">@Model.Moneda.Simbolo @detalle.Impuesto.ToString("N2")</td>
+                    <td class="text-end">@Model.Moneda.Simbolo @detalle.Total.ToString("N2")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="row justify-content-end mt-3">
+    <div class="col-md-5 col-lg-4">
+        <dl class="row">
+            <dt class="col-6">Subtotal</dt>
+            <dd class="col-6 text-end">@Model.Moneda.Simbolo @Model.Subtotal.ToString("N2")</dd>
+            <dt class="col-6">Descuento</dt>
+            <dd class="col-6 text-end">@Model.Moneda.Simbolo @Model.Descuento.ToString("N2")</dd>
+            <dt class="col-6">Impuestos</dt>
+            <dd class="col-6 text-end">@Model.Moneda.Simbolo @Model.Impuesto.ToString("N2")</dd>
+            <dt class="col-6 fs-5">Total</dt>
+            <dd class="col-6 text-end fs-5 fw-bold">@Model.Moneda.Simbolo @Model.Total.ToString("N2")</dd>
+        </dl>
+    </div>
+</div>
+
+@if (Model.Estado == ErpUnicah.Models.EstadoCompra.Borrador)
+{
+    <div class="d-flex flex-wrap gap-2 mt-3">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Editar borrador</a>
+        <form asp-action="Recibir" asp-route-id="@Model.Id">
+            <button type="submit" class="btn btn-success">Marcar como recibida y aumentar inventario</button>
+        </form>
+        <form asp-action="Cancelar" asp-route-id="@Model.Id">
+            <button type="submit" class="btn btn-outline-danger">Cancelar compra</button>
+        </form>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Eliminar borrador</a>
+    </div>
+}

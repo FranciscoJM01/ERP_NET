@@ -1,0 +1,25 @@
+@model ErpUnicah.Models.Producto
+
+@{
+    ViewData["Title"] = "Crear producto";
+}
+
+<h1>Crear producto</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <partial name="_ProductoForm" model="Model" />
+            <div class="mt-3">
+                <button type="submit" class="btn btn-primary">Crear</button>
+                <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

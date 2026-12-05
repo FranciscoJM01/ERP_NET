@@ -1,0 +1,17 @@
+@model ErpUnicah.Models.MetodoPago
+
+@{
+    ViewData["Title"] = "Eliminar método de pago";
+}
+
+<h1 class="h2">Eliminar método de pago</h1>
+<div class="alert alert-warning">
+    ¿Está seguro de que desea eliminar el método <strong>@Model.Nombre</strong>?
+    Los métodos usados en operaciones no se pueden eliminar.
+</div>
+
+<form asp-action="Delete">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Eliminar</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+</form>

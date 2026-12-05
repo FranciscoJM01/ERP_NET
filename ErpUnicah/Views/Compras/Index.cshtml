@@ -1,0 +1,114 @@
+@using System.Globalization
+@using ErpUnicah.Models
+@model IEnumerable<ErpUnicah.Models.Compra>
+
+@{
+    ViewData["Title"] = "Compras";
+    var cultura = CultureInfo.GetCultureInfo("es-HN");
+    var estadoFiltro = ViewBag.EstadoFiltro as EstadoCompra?;
+    var totalCompras = (int)(ViewBag.TotalCompras ?? Model.Count());
+    var borradorCount = (int)(ViewBag.BorradorCount ?? Model.Count(c => c.Estado == EstadoCompra.Borrador));
+    var recibidaCount = (int)(ViewBag.RecibidaCount ?? Model.Count(c => c.Estado == EstadoCompra.Recibida));
+    var canceladaCount = (int)(ViewBag.CanceladaCount ?? Model.Count(c => c.Estado == EstadoCompra.Cancelada));
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h2 mb-1">Compras</h1>
+        <p class="text-muted mb-0">Registra facturas de proveedores y recibe productos al inventario.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">Nueva compra</a>
+</div>
+
+@if (TempData["Mensaje"] is string mensaje)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @mensaje
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        @error
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+<div class="erp-stat-chips">
+    <span class="erp-stat-chip">Total compras: <strong>@totalCompras</strong></span>
+    <span class="erp-stat-chip">En borrador: <strong class="text-warning">@borradorCount</strong></span>
+    <span class="erp-stat-chip">Recibidas: <strong class="text-success">@recibidaCount</strong></span>
+    <span class="erp-stat-chip">Canceladas: <strong class="text-secondary">@canceladaCount</strong></span>
+</div>
+
+<div class="erp-toolbar">
+    <div class="erp-toolbar-search">
+        <input type="search" class="form-control" placeholder="Buscar por número, proveedor, factura o sucursal..."
+               data-table-search="compras" aria-label="Buscar compras" />
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <div class="btn-group btn-group-sm" role="group" aria-label="Filtrar por estado de compra">
+            <a asp-action="Index" class="btn @(!estadoFiltro.HasValue ? "btn-primary" : "btn-outline-secondary")">Todas</a>
+            <a asp-action="Index" asp-route-estado="@EstadoCompra.Borrador" class="btn @(estadoFiltro == EstadoCompra.Borrador ? "btn-warning" : "btn-outline-secondary")">Borradores (@borradorCount)</a>
+            <a asp-action="Index" asp-route-estado="@EstadoCompra.Recibida" class="btn @(estadoFiltro == EstadoCompra.Recibida ? "btn-success" : "btn-outline-secondary")">Recibidas (@recibidaCount)</a>
+            <a asp-action="Index" asp-route-estado="@EstadoCompra.Cancelada" class="btn @(estadoFiltro == EstadoCompra.Cancelada ? "btn-secondary" : "btn-outline-secondary")">Canceladas (@canceladaCount)</a>
+        </div>
+        <span class="text-muted small ms-2" data-filter-count="compras"></span>
+    </div>
+</div>
+
+<div class="table-responsive bg-white rounded-3 shadow-sm">
+    <table class="table table-striped table-hover align-middle mb-0" data-filter-table="compras">
+        <thead>
+            <tr>
+                <th>Número</th>
+                <th>Fecha</th>
+                <th>Proveedor</th>
+                <th>Factura proveedor</th>
+                <th>Sucursal</th>
+                <th>Estado</th>
+                <th class="text-end">Total</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">No hay compras para el filtro seleccionado.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var compra in Model)
+                {
+                    <tr data-row data-status="@compra.Estado.ToString().ToLowerInvariant()">
+                        <td><code>@compra.NumeroCompra</code></td>
+                        <td>@compra.FechaCompra.ToString("dd/MM/yyyy")</td>
+                        <td class="fw-semibold">@compra.Proveedor.Nombre</td>
+                        <td>@compra.NumeroFacturaProveedor</td>
+                        <td>@compra.Sucursal.Nombre</td>
+                        <td>
+                            <span class="badge @(compra.Estado switch
+                                  {
+                                      EstadoCompra.Recibida => "text-bg-success",
+                                      EstadoCompra.Cancelada => "text-bg-secondary",
+                                      _ => "text-bg-warning"
+                                  })">
+                                @compra.Estado
+                            </span>
+                        </td>
+                        <td class="text-end fw-semibold">@compra.Moneda.Simbolo @compra.Total.ToString("N2", cultura) <small class="text-muted">@compra.Moneda.Codigo</small></td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@compra.Id" class="btn btn-sm btn-outline-primary">Ver</a>
+                        </td>
+                    </tr>
+                }
+                <tr data-filter-empty hidden>
+                    <td colspan="8" class="text-center text-muted py-4">No se encontraron compras con esa búsqueda.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

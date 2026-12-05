@@ -1,0 +1,50 @@
+@model ErpUnicah.Models.Cliente
+
+<div class="mb-3">
+    <label asp-for="Nombre" class="form-label"></label>
+    <input asp-for="Nombre" class="form-control" />
+    <span asp-validation-for="Nombre" class="text-danger"></span>
+</div>
+<div class="row">
+    <div class="mb-3 col-md-6">
+        <label asp-for="Telefono" class="form-label"></label>
+        <input asp-for="Telefono" class="form-control" type="tel" />
+        <span asp-validation-for="Telefono" class="text-danger"></span>
+    </div>
+    <div class="mb-3 col-md-6">
+        <label asp-for="Correo" class="form-label"></label>
+        <input asp-for="Correo" class="form-control" type="email" />
+        <span asp-validation-for="Correo" class="text-danger"></span>
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="Direccion" class="form-label"></label>
+    <textarea asp-for="Direccion" class="form-control" rows="2"></textarea>
+    <span asp-validation-for="Direccion" class="text-danger"></span>
+</div>
+<div class="row">
+    <div class="mb-3 col-md-6">
+        <label asp-for="Edad" class="form-label"></label>
+        <input asp-for="Edad" class="form-control" type="number" min="0" />
+        <span asp-validation-for="Edad" class="text-danger"></span>
+    </div>
+    <div class="mb-3 col-md-6">
+        <label asp-for="Sexo" class="form-label"></label>
+        <select asp-for="Sexo" class="form-select">
+            <option value="">Sin especificar</option>
+            <option value="Hombre">Hombre</option>
+            <option value="Mujer">Mujer</option>
+            <option value="Otro">Otro</option>
+            @if (!string.IsNullOrWhiteSpace(Model.Sexo) &&
+                 Model.Sexo is not ("Hombre" or "Mujer" or "Otro"))
+            {
+                <option value="@Model.Sexo">@Model.Sexo</option>
+            }
+        </select>
+        <span asp-validation-for="Sexo" class="text-danger"></span>
+    </div>
+</div>
+<div class="form-check mb-3">
+    <input asp-for="Activo" class="form-check-input" />
+    <label asp-for="Activo" class="form-check-label"></label>
+</div>

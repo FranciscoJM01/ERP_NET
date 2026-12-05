@@ -1,0 +1,26 @@
+@model ErpUnicah.Models.ViewModels.EmpleadoFormularioViewModel
+
+@{
+    ViewData["Title"] = "Nuevo empleado";
+}
+
+<h1 class="h2">Nuevo empleado</h1>
+<p class="text-muted">Registra la información y los datos de contacto del empleado.</p>
+<hr />
+
+<div class="row">
+    <div class="col-lg-7 col-xl-6">
+        <form asp-action="Create" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <partial name="_EmpleadoForm" model="Model" />
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Guardar empleado</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

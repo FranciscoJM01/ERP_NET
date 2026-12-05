@@ -1,0 +1,55 @@
+@model ErpUnicah.Models.ViewModels.EmpleadoFormularioViewModel
+
+<div class="mb-3">
+    <label asp-for="Identidad" class="form-label"></label>
+    <input asp-for="Identidad" class="form-control" autocomplete="off" />
+    <span asp-validation-for="Identidad" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Nombre" class="form-label"></label>
+    <input asp-for="Nombre" class="form-control" />
+    <span asp-validation-for="Nombre" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Direccion" class="form-label"></label>
+    <textarea asp-for="Direccion" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Direccion" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Correo" class="form-label"></label>
+    <input asp-for="Correo" class="form-control" type="email" />
+    <span asp-validation-for="Correo" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Telefono" class="form-label"></label>
+    <input asp-for="Telefono" class="form-control" type="tel" />
+    <span asp-validation-for="Telefono" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Sexo" class="form-label"></label>
+    <input asp-for="Sexo" class="form-control" />
+    <span asp-validation-for="Sexo" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="FechaNacimiento" class="form-label"></label>
+    <input asp-for="FechaNacimiento" class="form-control" type="date" />
+    <span asp-validation-for="FechaNacimiento" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Fotografia" class="form-label"></label>
+    <input asp-for="Fotografia" class="form-control" type="file" accept=".jpg,.jpeg,.png,.webp" />
+    <div class="form-text">JPG, PNG o WebP; máximo 5 MB.</div>
+    <span asp-validation-for="Fotografia" class="text-danger"></span>
+</div>
+@if (!string.IsNullOrWhiteSpace(Model.FotografiaActual))
+{
+    <div class="mb-3">
+        <img src="@Model.FotografiaActual" alt="Fotografía actual de @Model.Nombre"
+             width="88" height="88" class="rounded-circle object-fit-cover" />
+        <span class="ms-2 text-muted">Fotografía actual</span>
+    </div>
+}
+<div class="form-check mb-3">
+    <input asp-for="Activo" class="form-check-input" />
+    <label class="form-check-label" for="Activo">Activo</label>
+</div>

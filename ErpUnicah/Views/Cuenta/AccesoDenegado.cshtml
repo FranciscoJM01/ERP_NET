@@ -1,0 +1,14 @@
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Acceso denegado";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+        <div class="alert alert-warning shadow-sm">
+            <h1 class="h4">Acceso denegado</h1>
+            <p>Tu cuenta no tiene permisos para realizar esta acción.</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Volver al inicio</a>
+        </div>
+    </div>
+</div>

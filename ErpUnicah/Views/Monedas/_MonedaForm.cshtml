@@ -1,0 +1,33 @@
+@model ErpUnicah.Models.Moneda
+
+<div class="mb-3">
+    <label asp-for="Codigo" class="form-label"></label>
+    <input asp-for="Codigo" class="form-control" autocomplete="off" maxlength="3" />
+    <span asp-validation-for="Codigo" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Nombre" class="form-label"></label>
+    <input asp-for="Nombre" class="form-control" />
+    <span asp-validation-for="Nombre" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Simbolo" class="form-label"></label>
+    <input asp-for="Simbolo" class="form-control" />
+    <span asp-validation-for="Simbolo" class="text-danger"></span>
+</div>
+<div class="form-check mb-3">
+    @if (Model.Codigo == "HNL")
+    {
+        <input type="checkbox" class="form-check-input" checked disabled />
+        <input type="hidden" asp-for="Activa" value="true" />
+    }
+    else
+    {
+        <input asp-for="Activa" class="form-check-input" />
+    }
+    <label asp-for="Activa" class="form-check-label"></label>
+    @if (Model.Codigo == "HNL")
+    {
+        <span class="form-text d-block">La moneda base debe permanecer activa.</span>
+    }
+</div>

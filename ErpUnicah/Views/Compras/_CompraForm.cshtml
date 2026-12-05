@@ -1,0 +1,281 @@
+@model ErpUnicah.Models.ViewModels.CrearCompraViewModel
+@{
+    var productosJson = ViewBag.ProductosMetadataJson as string ?? "[]";
+    var monedasJson = ViewBag.MonedasMetadataJson as string ?? "[]";
+}
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="MonedaId" class="form-label"></label>
+        <select asp-for="MonedaId" asp-items="Model.Monedas" class="form-select" id="moneda-compra">
+            <option value="0">Seleccione una moneda</option>
+        </select>
+        <span asp-validation-for="MonedaId" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="TipoCambio" class="form-label"></label>
+        <input asp-for="TipoCambio" class="form-control" id="tipo-cambio-compra" type="number" min="0.000001" step="0.000001" />
+        <div class="form-text">HNL por cada unidad de la moneda elegida. Para HNL el valor es 1.</div>
+        <span asp-validation-for="TipoCambio" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="MetodoPagoId" class="form-label"></label>
+        <select asp-for="MetodoPagoId" asp-items="Model.MetodosPago" class="form-select">
+            <option value="0">Seleccione un método</option>
+        </select>
+        <span asp-validation-for="MetodoPagoId" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="SucursalId" class="form-label"></label>
+        <select asp-for="SucursalId" asp-items="Model.Sucursales" class="form-select">
+            <option value="0">Seleccione una sucursal</option>
+        </select>
+        <span asp-validation-for="SucursalId" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="ProveedorId" class="form-label"></label>
+        <select asp-for="ProveedorId" asp-items="Model.Proveedores" class="form-select">
+            <option value="0">Seleccione un proveedor</option>
+        </select>
+        <span asp-validation-for="ProveedorId" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="NumeroFacturaProveedor" class="form-label"></label>
+        <input asp-for="NumeroFacturaProveedor" class="form-control" />
+        <span asp-validation-for="NumeroFacturaProveedor" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="FechaCompra" class="form-label"></label>
+        <input asp-for="FechaCompra" class="form-control" type="date" />
+        <span asp-validation-for="FechaCompra" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="EmpleadoId" class="form-label"></label>
+        <select asp-for="EmpleadoId" asp-items="Model.Empleados" class="form-select">
+            <option value="">Sin asignar</option>
+        </select>
+        <span asp-validation-for="EmpleadoId" class="text-danger"></span>
+    </div>
+    <div class="col-12 mb-3">
+        <label asp-for="Observaciones" class="form-label"></label>
+        <textarea asp-for="Observaciones" class="form-control" rows="2"></textarea>
+        <span asp-validation-for="Observaciones" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 mb-2">
+    <h2 class="h5 mb-0">Productos de la compra</h2>
+    <button type="button" id="agregar-linea-compra" class="btn btn-sm btn-outline-primary">Agregar producto</button>
+</div>
+<span asp-validation-for="Detalles" class="text-danger"></span>
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Producto e impuesto</th>
+                <th style="width: 110px">Cantidad</th>
+                <th style="width: 145px">Costo unitario</th>
+                <th style="width: 130px">Descuento</th>
+                <th class="text-end" style="width: 120px">Total línea</th>
+                <th style="width: 85px"></th>
+            </tr>
+        </thead>
+        <tbody id="lineas-compra">
+            @for (var i = 0; i < Model.Detalles.Count; i++)
+            {
+                <tr class="linea-compra">
+                    <td>
+                        <select asp-for="Detalles[i].ProductoId" asp-items="Model.Productos" class="form-select producto-select">
+                            <option value="0">Seleccione un producto</option>
+                        </select>
+                        <span asp-validation-for="Detalles[i].ProductoId" class="text-danger"></span>
+                    </td>
+                    <td>
+                        <input asp-for="Detalles[i].Cantidad" class="form-control cantidad-input" type="number" min="1" />
+                        <span asp-validation-for="Detalles[i].Cantidad" class="text-danger"></span>
+                    </td>
+                    <td>
+                        <input asp-for="Detalles[i].CostoUnitario" class="form-control costo-input" type="number" min="0.01" step="0.01" />
+                        <span asp-validation-for="Detalles[i].CostoUnitario" class="text-danger"></span>
+                    </td>
+                    <td>
+                        <input asp-for="Detalles[i].Descuento" class="form-control descuento-input" type="number" min="0" step="0.01" />
+                        <span asp-validation-for="Detalles[i].Descuento" class="text-danger"></span>
+                    </td>
+                    <td class="text-end fw-semibold linea-total-compra">—</td>
+                    <td>
+                        <button type="button" class="btn btn-sm btn-outline-danger quitar-linea">Quitar</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<template id="plantilla-linea-compra">
+    <tr class="linea-compra">
+        <td>
+            <select class="form-select producto-select" name="Detalles[0].ProductoId">
+                <option value="0">Seleccione un producto</option>
+                @foreach (var producto in Model.Productos)
+                {
+                    <option value="@producto.Value">@producto.Text</option>
+                }
+            </select>
+            <span class="text-danger" data-valmsg-for="Detalles[0].ProductoId" data-valmsg-replace="true"></span>
+        </td>
+        <td>
+            <input class="form-control cantidad-input" name="Detalles[0].Cantidad" type="number" min="1" value="1" />
+            <span class="text-danger" data-valmsg-for="Detalles[0].Cantidad" data-valmsg-replace="true"></span>
+        </td>
+        <td>
+            <input class="form-control costo-input" name="Detalles[0].CostoUnitario" type="number" min="0.01" step="0.01" value="0.01" />
+            <span class="text-danger" data-valmsg-for="Detalles[0].CostoUnitario" data-valmsg-replace="true"></span>
+        </td>
+        <td>
+            <input class="form-control descuento-input" name="Detalles[0].Descuento" type="number" min="0" step="0.01" value="0" />
+            <span class="text-danger" data-valmsg-for="Detalles[0].Descuento" data-valmsg-replace="true"></span>
+        </td>
+        <td class="text-end fw-semibold linea-total-compra">—</td>
+        <td><button type="button" class="btn btn-sm btn-outline-danger quitar-linea">Quitar</button></td>
+    </tr>
+</template>
+
+<div class="row g-3 align-items-start mt-2 mb-3">
+    <div class="col-lg-7">
+        <div class="alert alert-info mb-0">
+            La compra se guarda como borrador. El inventario aumenta únicamente al marcarla como recibida; el impuesto se toma del producto.
+            Los costos se ingresan en <span id="moneda-compra-etiqueta">la moneda seleccionada</span>.
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="erp-summary-card">
+            <div class="d-flex justify-content-between mb-1">
+                <span class="text-muted">Subtotal bruto</span>
+                <strong id="compra-resumen-subtotal">L 0.00</strong>
+            </div>
+            <div class="d-flex justify-content-between mb-1">
+                <span class="text-muted">Descuento</span>
+                <strong id="compra-resumen-descuento">L 0.00</strong>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Impuestos</span>
+                <strong id="compra-resumen-impuesto">L 0.00</strong>
+            </div>
+            <hr class="my-2" />
+            <div class="d-flex justify-content-between align-items-baseline">
+                <span class="fw-bold fs-5">Total compra</span>
+                <strong class="fs-4 text-primary" id="compra-resumen-total">L 0.00</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (() => {
+        const productosLista = @Html.Raw(productosJson);
+        const monedasLista = @Html.Raw(monedasJson);
+        const productosMeta = new Map(productosLista.map(p => [String(p.id), p]));
+        const monedasMeta = new Map(monedasLista.map(m => [String(m.id), m]));
+        const lineas = document.getElementById("lineas-compra");
+        const plantilla = document.getElementById("plantilla-linea-compra");
+        const botonAgregar = document.getElementById("agregar-linea-compra");
+        const moneda = document.getElementById("moneda-compra");
+        const tipoCambio = document.getElementById("tipo-cambio-compra");
+        const monedaEtiqueta = document.getElementById("moneda-compra-etiqueta");
+
+        function redondear2(n) {
+            return Math.round((n + Number.EPSILON) * 100) / 100;
+        }
+
+        function formatearMoneda(simbolo, valor) {
+            return `${simbolo} ${valor.toLocaleString("es-HN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+
+        function recalcularCompra() {
+            const mon = monedasMeta.get(moneda.value) || { simbolo: "L" };
+            let subtotalBruto = 0;
+            let descuentoTotal = 0;
+            let impuestoTotal = 0;
+
+            lineas.querySelectorAll(".linea-compra").forEach(fila => {
+                const pid = fila.querySelector(".producto-select").value;
+                const cant = Math.max(parseInt(fila.querySelector(".cantidad-input").value, 10) || 0, 0);
+                const costo = Math.max(parseFloat(fila.querySelector(".costo-input").value) || 0, 0);
+                const desc = Math.max(parseFloat(fila.querySelector(".descuento-input").value) || 0, 0);
+                const celTotal = fila.querySelector(".linea-total-compra");
+                const prod = productosMeta.get(pid);
+
+                if (!prod || cant <= 0) {
+                    celTotal.textContent = "—";
+                    return;
+                }
+
+                const bruto = redondear2(costo * cant);
+                const descAplicado = Math.min(desc, bruto);
+                const sub = redondear2(bruto - descAplicado);
+                const imp = redondear2(sub * ((prod.tasa || 0) / 100));
+                const tot = sub + imp;
+
+                subtotalBruto += bruto;
+                descuentoTotal += descAplicado;
+                impuestoTotal += imp;
+                celTotal.textContent = formatearMoneda(mon.simbolo, tot);
+            });
+
+            const totalCompra = subtotalBruto - descuentoTotal + impuestoTotal;
+            document.getElementById("compra-resumen-subtotal").textContent = formatearMoneda(mon.simbolo, subtotalBruto);
+            document.getElementById("compra-resumen-descuento").textContent = formatearMoneda(mon.simbolo, descuentoTotal);
+            document.getElementById("compra-resumen-impuesto").textContent = formatearMoneda(mon.simbolo, impuestoTotal);
+            document.getElementById("compra-resumen-total").textContent = formatearMoneda(mon.simbolo, totalCompra);
+        }
+
+        function actualizarTipoCambio() {
+            const opcion = moneda.selectedOptions[0];
+            const esMonedaBase = opcion && opcion.textContent.startsWith("HNL -");
+            tipoCambio.readOnly = esMonedaBase;
+            if (esMonedaBase) {
+                tipoCambio.value = "1";
+            }
+            monedaEtiqueta.textContent = opcion ? opcion.textContent : "la moneda seleccionada";
+            recalcularCompra();
+        }
+
+        function renumerarLineas() {
+            lineas.querySelectorAll(".linea-compra").forEach((fila, indice) => {
+                fila.querySelector(".producto-select").name = `Detalles[${indice}].ProductoId`;
+                fila.querySelector(".cantidad-input").name = `Detalles[${indice}].Cantidad`;
+                fila.querySelector(".costo-input").name = `Detalles[${indice}].CostoUnitario`;
+                fila.querySelector(".descuento-input").name = `Detalles[${indice}].Descuento`;
+                fila.querySelectorAll("[data-valmsg-for]").forEach(mensaje => {
+                    mensaje.dataset.valmsgFor = mensaje.dataset.valmsgFor.replace(
+                        /Detalles\[\d+\]/,
+                        `Detalles[${indice}]`);
+                });
+            });
+            recalcularCompra();
+        }
+
+        botonAgregar.addEventListener("click", () => {
+            lineas.appendChild(plantilla.content.firstElementChild.cloneNode(true));
+            renumerarLineas();
+        });
+        moneda.addEventListener("change", actualizarTipoCambio);
+
+        lineas.addEventListener("input", recalcularCompra);
+        lineas.addEventListener("change", recalcularCompra);
+        lineas.addEventListener("click", event => {
+            if (event.target.classList.contains("quitar-linea")) {
+                event.target.closest(".linea-compra").remove();
+                if (lineas.querySelectorAll(".linea-compra").length === 0) {
+                    lineas.appendChild(plantilla.content.firstElementChild.cloneNode(true));
+                }
+                renumerarLineas();
+            }
+        });
+
+        renumerarLineas();
+        actualizarTipoCambio();
+    })();
+</script>

@@ -1,0 +1,41 @@
+@model ErpUnicah.Models.Proveedor
+
+<div class="mb-3">
+    <label asp-for="RTN" class="form-label"></label>
+    <input asp-for="RTN" class="form-control" autocomplete="off" />
+    <span asp-validation-for="RTN" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Nombre" class="form-label"></label>
+    <input asp-for="Nombre" class="form-control" />
+    <span asp-validation-for="Nombre" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Categoria" class="form-label"></label>
+    <input asp-for="Categoria" class="form-control" />
+    <span asp-validation-for="Categoria" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="SitioWeb" class="form-label"></label>
+    <input asp-for="SitioWeb" class="form-control" type="url" placeholder="https://" />
+    <span asp-validation-for="SitioWeb" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="CorreoElectronico" class="form-label"></label>
+    <input asp-for="CorreoElectronico" class="form-control" type="email" />
+    <span asp-validation-for="CorreoElectronico" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Telefono" class="form-label"></label>
+    <input asp-for="Telefono" class="form-control" type="tel" />
+    <span asp-validation-for="Telefono" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Direccion" class="form-label"></label>
+    <textarea asp-for="Direccion" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Direccion" class="text-danger"></span>
+</div>
+<div class="form-check mb-3">
+    <input asp-for="Activo" class="form-check-input" />
+    <label class="form-check-label" for="Activo">Activo</label>
+</div>

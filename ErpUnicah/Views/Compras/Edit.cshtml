@@ -1,0 +1,21 @@
+@model ErpUnicah.Models.ViewModels.CrearCompraViewModel
+
+@{
+    ViewData["Title"] = "Editar compra";
+}
+
+<h1 class="h2">Editar compra</h1>
+<p class="text-muted">Solo se pueden editar compras que aún están en borrador.</p>
+<hr />
+
+<form asp-action="Edit">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <partial name="_CompraForm" model="Model" />
+    <button type="submit" class="btn btn-primary">Guardar cambios</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Cancelar</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

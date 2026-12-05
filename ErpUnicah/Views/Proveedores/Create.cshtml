@@ -1,0 +1,26 @@
+@model ErpUnicah.Models.Proveedor
+
+@{
+    ViewData["Title"] = "Nuevo proveedor";
+}
+
+<h1 class="h2">Nuevo proveedor</h1>
+<p class="text-muted">Registra la información y los datos de contacto del proveedor.</p>
+<hr />
+
+<div class="row">
+    <div class="col-lg-7 col-xl-6">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <partial name="_ProveedorForm" model="Model" />
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Guardar proveedor</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

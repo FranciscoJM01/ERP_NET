@@ -1,0 +1,16 @@
+@model ErpUnicah.Models.Impuesto
+
+@{
+    ViewData["Title"] = "Eliminar impuesto";
+}
+
+<h1 class="h2">Eliminar impuesto</h1>
+<div class="alert alert-warning">
+    ¿Está seguro de que desea eliminar el impuesto <strong>@Model.Nombre</strong> (@Model.TasaPorcentaje%)?
+</div>
+
+<form asp-action="Delete">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Eliminar</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+</form>

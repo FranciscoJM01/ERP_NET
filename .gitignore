@@ -1,0 +1,15 @@
+# Compilación .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
+
+# Archivos temporales de SQLite WAL
+*.db-shm
+*.db-wal
+
+# Sistema operativo
+Thumbs.db
+.DS_Store

@@ -1,0 +1,72 @@
+@model IEnumerable<ErpUnicah.Models.Sucursal>
+
+@{
+    ViewData["Title"] = "Sucursales";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h2 mb-1">Sucursales</h1>
+        <p class="text-muted mb-0">Cada compra y venta se registra en una sucursal.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">Nueva sucursal</a>
+</div>
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        @error
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+<div class="erp-toolbar">
+    <div class="erp-toolbar-search">
+        <input type="search" class="form-control" placeholder="Buscar sucursal por código, nombre o teléfono..."
+               data-table-search="sucursales" aria-label="Buscar sucursales" />
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <select class="form-select form-select-sm" style="width: auto" data-table-status="sucursales" aria-label="Filtrar por estado">
+            <option value="">Todas</option>
+            <option value="activa">Activas</option>
+            <option value="inactiva">Inactivas</option>
+        </select>
+        <span class="text-muted small" data-filter-count="sucursales"></span>
+    </div>
+</div>
+
+<div class="table-responsive bg-white rounded-3 shadow-sm">
+    <table class="table table-striped table-hover align-middle mb-0" data-filter-table="sucursales">
+        <thead>
+            <tr><th>Código</th><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>Estado</th><th></th></tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">Aún no hay sucursales registradas.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var sucursal in Model)
+                {
+                    <tr data-row data-status="@(sucursal.Activa ? "activa" : "inactiva")">
+                        <td><code>@sucursal.Codigo</code></td>
+                        <td class="fw-semibold">@sucursal.Nombre</td>
+                        <td>@(sucursal.Telefono ?? "—")</td>
+                        <td>@(sucursal.Correo ?? "—")</td>
+                        <td><span class="badge @(sucursal.Activa ? "text-bg-success" : "text-bg-secondary")">@(sucursal.Activa ? "Activa" : "Inactiva")</span></td>
+                        <td class="text-nowrap text-end">
+                            <a asp-action="Edit" asp-route-id="@sucursal.Id" class="btn btn-sm btn-outline-primary">Editar</a>
+                            <a asp-action="Delete" asp-route-id="@sucursal.Id" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                        </td>
+                    </tr>
+                }
+                <tr data-filter-empty hidden>
+                    <td colspan="6" class="text-center text-muted py-4">No se encontraron sucursales con ese criterio.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
